@@ -1,0 +1,12 @@
+{
+  "product-extracted": {
+    "eventTitle": "Shopify product extracted",
+    "eventDescription": "Charged per Shopify product successfully extracted with normalized pricing, variants, availability, and store intelligence. Zero charge on failed or non-Shopify URLs.",
+    "eventPriceUsd": 0.001
+  },
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "One-time actor initialization charge.",
+    "eventPriceUsd": 0.00005
+  }
+}

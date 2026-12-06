@@ -1,0 +1,62 @@
+{
+  "title": "Shopify Store & Product Intelligence Scraper Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "storeUrls": {
+      "title": "Shopify Store or Collection URLs",
+      "type": "array",
+      "description": "List of public Shopify store domains or collection URLs (e.g. 'https://www.allbirds.com' or 'https://ridge.com/collections/wallets').",
+      "editor": "stringList",
+      "prefill": [
+        "https://www.allbirds.com",
+        "https://www.brooklinen.com"
+      ],
+      "default": [
+        "https://www.allbirds.com",
+        "https://www.brooklinen.com"
+      ]
+    },
+    "maxProductsPerStore": {
+      "title": "Max Products per Store",
+      "type": "integer",
+      "description": "Maximum number of products to extract per store URL.",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "includeVariants": {
+      "title": "Include Full Variant Breakdown",
+      "type": "boolean",
+      "description": "Include full per-variant SKU, price, compare-at price, weight, and availability array on each product.",
+      "default": true
+    },
+    "includeStoreIntel": {
+      "title": "Include Store Apps & Public Contact Intel",
+      "type": "boolean",
+      "description": "Inspect public storefront metadata and homepage to detect installed Shopify apps (Klaviyo, Recharge, Yotpo, Judge.me, Gorgias, etc.) and publicly listed business emails.",
+      "default": true
+    },
+    "onlyInStock": {
+      "title": "Only In-Stock Products",
+      "type": "boolean",
+      "description": "Filter output to products with at least one available variant.",
+      "default": false
+    },
+    "onlyOnSale": {
+      "title": "Only Discounted / On-Sale Products",
+      "type": "boolean",
+      "description": "Filter output to products where compare-at price is higher than selling price.",
+      "default": false
+    },
+    "maxConcurrency": {
+      "title": "Max Store Concurrency",
+      "type": "integer",
+      "description": "Maximum number of stores scraped concurrently.",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 10
+    }
+  },
+  "required": ["storeUrls"]
+}
