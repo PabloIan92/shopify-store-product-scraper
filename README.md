@@ -1,41 +1,43 @@
 # Shopify Store & Product Intelligence Scraper
 
-Fast, browserless Shopify scraper that extracts public product catalogs, collections, normalized variant pricing, discount percentages, stock availability, store metadata, public business contact emails, and 25+ installed Shopify apps — directly from public storefront JSON endpoints.
+Extract complete public Shopify product catalogs, variant pricing, discount percentages, stock status, public business contact emails, and **25 installed Shopify apps/pixels** in under 60 seconds without headless browser overhead. Built directly on fast public storefront JSON endpoints at **$0.001 per product** ($1 per 1,000 products).
 
-Built for e-commerce price monitoring, competitor research, brand discovery, Shopify agency lead generation, and n8n/Make catalog automation.
+Built for **e-commerce operators, price monitoring engineers, competitor research teams, Shopify agencies, and n8n/Make automation developers**.
 
-## What this Actor extracts
+[Run on Apify Store](https://apify.com/pabloian92/shopify-store-product-scraper) | [GitHub Source](https://github.com/PabloIan92/shopify-store-product-scraper)
 
-- **Full Store Catalog or Specific Collections:** Supports store root URLs (`https://www.allbirds.com`) and collection URLs (`https://www.allbirds.com/collections/mens-runners`) via fast paginated JSON endpoints (`/products.json`, `/collections/{handle}/products.json`, `/meta.json`).
-- **Normalized Pricing & Discount Analytics:** Automatically computes `priceMin`, `priceMax`, `compareAtPriceMin`, `compareAtPriceMax`, `maxDiscountPct`, `isOnSale`, `inStock`, `availableVariantsCount`, `totalVariantsCount`, deduplicated `skus`, clean stripped `descriptionText`, `images`, and full per-variant breakdowns.
-- **Built-in Storefront Intelligence:** Detects 25+ installed Shopify apps and pixels (`Klaviyo`, `Recharge`, `Yotpo`, `Judge.me`, `Loox`, `Okendo`, `Stamped.io`, `Gorgias`, `Attentive`, `Postscript`, `Omnisend`, `Smile.io`, `Triple Whale`, `Shop Pay`, `Klarna`, `Afterpay`, `Rebuy`, `Meta Pixel`, `TikTok Pixel`, `GA4`, `GTM`), publicly listed business emails, social profiles, currency, and store location.
-- **Smart Filters:** Filter directly to `onlyInStock: true` or `onlyOnSale: true` so you only pay for products that match your criteria.
-- **Run-Level `SUMMARY` KPI Report:** Saves per-store KPIs (`productsExtracted`, `inStockPct`, `onSalePct`, `avgMinPrice`, `storeEmails`, `storeAppNames`) in the Key-Value Store under `SUMMARY`.
+## Quickstart (Copy-Paste in <60 Seconds)
 
-## Why choose this Actor?
+Run synchronously via the Apify REST API (or click **Try for free** on the [Apify Actor page](https://apify.com/pabloian92/shopify-store-product-scraper)):
 
-- **Zero headless browser overhead:** Direct JSON + Cheerio extraction runs in seconds with minimal Apify compute usage.
-- **Product + Agency Lead Intel in one run:** Get both structured SKU pricing AND the store's installed app stack + public contact email.
-- **Fair Pay-Per-Event pricing:** `$0.001` per product extracted (`$1` per 1,000 products) + `$0.00005` Actor start. **Zero charge** on failed or non-Shopify URLs.
-
-## Input example
-
-```json
-{
-  "storeUrls": [
-    "https://www.allbirds.com",
-    "https://www.brooklinen.com"
-  ],
-  "maxProductsPerStore": 25,
-  "includeVariants": true,
-  "includeStoreIntel": true,
-  "onlyInStock": false,
-  "onlyOnSale": false,
-  "maxConcurrency": 4
-}
+```bash
+curl -X POST "https://api.apify.com/v2/acts/pabloian92~shopify-store-product-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "storeUrls": ["https://www.allbirds.com", "https://www.brooklinen.com"],
+    "maxProductsPerStore": 25,
+    "includeVariants": true,
+    "includeStoreIntel": true,
+    "onlyInStock": true,
+    "onlyOnSale": false
+  }'
 ```
 
-## Output example
+Or invoke directly via Apify CLI:
+
+```bash
+apify call pabloian92/shopify-store-product-scraper --input='{"storeUrls":["https://www.allbirds.com"],"maxProductsPerStore":25,"onlyInStock":true}'
+```
+
+## What This Actor Extracts
+
+- **Full Store Catalogs & Targeted Collections:** Supports store root URLs (`https://www.allbirds.com`) and collection URLs (`https://www.allbirds.com/collections/mens-runners`) via paginated storefront JSON endpoints (`/products.json`, `/collections/{handle}/products.json`, `/meta.json`).
+- **Normalized Pricing, Discounts & Variants:** Computes `priceMin`, `priceMax`, `compareAtPriceMin`, `compareAtPriceMax`, `maxDiscountPct`, `isOnSale`, `inStock`, `availableVariantsCount`, `totalVariantsCount`, deduplicated `skus`, stripped `descriptionText`, `images`, and full per-variant arrays.
+- **25 Shopify App & Pixel Fingerprints + Public Contacts:** Detects installed storefront apps and pixels (`Klaviyo`, `Recharge`, `Yotpo`, `Judge.me`, `Loox`, `Okendo`, `Stamped.io`, `Gorgias`, `Attentive`, `Postscript`, `Omnisend`, `Smile.io`, `Triple Whale`, `Shop Pay`, `Klarna`, `Afterpay`, `Rebuy`, `Meta Pixel`, `TikTok Pixel`, `GA4`, `GTM`, and more), plus publicly listed store emails, social links, currency, and store country.
+- **Cost-Saving Pre-Filters:** Set `onlyInStock: true` or `onlyOnSale: true` so you only pay for products matching your filter criteria.
+- **Verified core:** Covered by **5 automated unit tests** (`npm test`) validating price normalization, discount math, HTML stripping, app fingerprinting, and SSRF guards, plus a run-level `SUMMARY` KPI report in the Key-Value Store.
+
+## Sample JSON Output
 
 ```json
 {
@@ -80,21 +82,30 @@ Built for e-commerce price monitoring, competitor research, brand discovery, Sho
 }
 ```
 
-## Transparent Pay-Per-Event Pricing
+## Transparent Pay-Per-Event Pricing & ROI
 
-| Event | Price | Notes |
-| --- | --- | --- |
-| `product-extracted` | `$0.001` (`$1 / 1,000 products`) | Charged per extracted Shopify product |
-| `apify-actor-start` | `$0.00005` | One-time run initialization |
+| Event | Price (USD) | Effective Rate | When Charged |
+| :--- | :---: | :---: | :--- |
+| `product-extracted` | **$0.001** | $1.00 per 1,000 products | Once per Shopify product successfully extracted |
+| `apify-actor-start` | **$0.00005** | One-time per run | Actor run initialization |
 
-## Automations (n8n, Make, Zapier & API)
+- **Manual vs. Automated ROI:** Tracking 1,000 competitor SKUs and agency prospect app stacks manually takes hours of spreadsheet work, and browser-based scrapers burn 5-10x more compute credits. This browserless Actor extracts 1,000 normalized products + store app intel in seconds for **$1.00**.
+- **Apify Free Tier:** Apify's free tier ($5/month platform credit) covers up to **4,950+ extracted Shopify products per month**.
+- **Zero-charge guarantee on failures:** Non-Shopify domains, unreachable stores, and SSRF-blocked hosts cost **$0**.
 
-```bash
-curl -X POST "https://api.apify.com/v2/acts/pabloian92~shopify-store-product-scraper/run-sync-get-dataset-items?token=YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"storeUrls": ["https://www.allbirds.com"], "maxProductsPerStore": 25, "onlyInStock": true}'
-```
+## Security, Zero-Credentials & Privacy
 
-## Public Data & Compliance
+- **Zero-credentials & read-only:** Reads only publicly available Shopify storefront endpoints (`/products.json`, `/meta.json`, and public HTML). Requires no Shopify Admin API keys, logins, or OAuth tokens.
+- **Strict SSRF protection:** Validates DNS resolution against loopback addresses, RFC1918 private networks, CGNAT ranges, link-local addresses, and cloud metadata endpoints.
+- **Stateless & no data stored externally:** Never bypasses password-protected stores, paywalls, or CAPTCHAs. Output is saved exclusively to your own Apify Dataset and Key-Value Store.
 
-This Actor accesses only publicly available Shopify storefront endpoints (`/products.json`, `/meta.json`, and public HTML). It does not bypass authentication, paywalls, or CAPTCHAs, and enforces SSRF protections against non-public IP ranges.
+## FAQ & Limitations
+
+### What if a Shopify store uses a headless frontend (Hydrogen/Next.js) or disables `/products.json`?
+This Actor targets standard public Shopify storefronts that expose `/products.json` and `/collections/{handle}/products.json`. Password-protected stores or custom headless storefronts that disable public JSON feeds will not return catalog items and will incur **$0** in `product-extracted` charges.
+
+### Does this Actor handle rate limits on large multi-store runs?
+Yes. You can tune `maxConcurrency` (default `4`) and `maxProductsPerStore` to stay polite against storefront rate limits while collecting thousands of SKUs per run.
+
+### Can I export clean CSV or trigger this from n8n, Make, or Zapier?
+Yes. Every dataset item uses a flat, consistent schema with normalized numbers (`priceMin`, `maxDiscountPct`, `inStock`), ready for direct CSV/Excel download from Apify or webhook/API ingestion in n8n, Make, and Zapier.
